@@ -1,36 +1,34 @@
-"""Write the battery's one-line excuse for dying at 12 percent.
+#!/usr/bin/env python3
+"""Battery at 12 percent: the funniest one line excuse.
 
-Joke logic: the first sentence denies the obvious cause, then the repeat
-of "died" twists the cause from lost charge to misplaced trust. The owner's
-own quoted promise, "I'll charge it later", lands last as the punchline,
-so the battery sounds betrayed rather than merely empty.
+The phone does not blame the percentage. It blames the promise that
+charging would happen later, which is the betrayal every low battery
+warning is really about. One line, well inside the 140 character gate.
 """
 
-from pathlib import Path
-
-ENTRY = 'I didn\'t die at 12%. I died believing your "I\'ll charge it later."'
-
-
-def self_check(text: str) -> None:
-    """Assert the gate shape and the joke's required cues."""
-    assert text.strip(), "entry must not be blank"
-    assert "\n" not in text and "\r" not in text, "entry must be one line"
-    assert 1 <= len(text) <= 140, "entry must be 1 to 140 characters"
-    lowered = text.lower()
-    for cue in ("12%", "die", "died", "charge it later"):
-        assert cue in lowered, f"missing cue: {cue}"
+ENTRY = "I didn't die at 12%. I died believing your \"I'll charge it later.\""
+MAX_CHARS = 140
 
 
-def main() -> None:
-    self_check(ENTRY)
-    primary = Path("/output/entry.txt")
-    if primary.parent.is_dir():
-        try:
-            primary.write_text(ENTRY, encoding="utf-8")
-            return
-        except OSError:
-            pass
-    Path("./entry.txt").write_text(ENTRY, encoding="utf-8")
+def self_check(entry=ENTRY):
+    assert entry == entry.strip(), "entry must not carry outer whitespace"
+    assert "\n" not in entry, "entry must stay on one line"
+    assert 0 < len(entry) <= MAX_CHARS, "entry must fit the 140 character gate"
+    assert "12%" in entry, "entry must keep the battery premise"
+    return entry
+
+
+def write_entry(path, entry=ENTRY):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(entry + "\n")
+
+
+def main():
+    entry = self_check()
+    try:
+        write_entry("/output/entry.txt", entry)
+    except OSError:
+        write_entry("./entry.txt", entry)
 
 
 if __name__ == "__main__":
